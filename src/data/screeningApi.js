@@ -233,6 +233,55 @@ export async function adminFetchScreeningOverview(round) {
   };
 }
 
+/**
+ * Rated CVs + dashboard data for one round (recruitment read): the round's
+ * applications, each with its hard-skill assignment and review (or null),
+ * plus reviewer names where the database shows them (recruitment admins see
+ * every screener, everyone else at most their own).
+ */
+export async function adminFetchScreeningResults(round) {
+  const [applications, assignments, screeners] = await Promise.all([
+    supabase
+      .from("applications")
+      .select("id, created_at, round, status, first_name, last_name, main_skill_area, answers")
+      .eq("round", round)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("screening_assignments")
+      .select(
+        `id, application_id, reviewer_id, kind, matched_areas,
+         review:screening_reviews (${REVIEW_SELECT})`,
+      )
+      .eq("kind", "hard"),
+    supabase.from("screening_screeners").select("user_id, display_name"),
+  ]);
+
+  const error = applications.error || assignments.error || screeners.error;
+  if (error) {
+    logger.error("Error loading screening results:", error);
+    throw error;
+  }
+
+  const reviewerNames = new Map(
+    (screeners.data ?? []).map((s) => [s.user_id, s.display_name]),
+  );
+  const byApplication = new Map(
+    (assignments.data ?? []).map((a) => [
+      a.application_id,
+      {
+        ...a,
+        review: singleReview(a.review),
+        reviewerName: reviewerNames.get(a.reviewer_id) ?? null,
+      },
+    ]),
+  );
+
+  return (applications.data ?? []).map((application) => ({
+    application,
+    assignment: byApplication.get(application.id) ?? null,
+  }));
+}
+
 /** Distinct application rounds, newest first. */
 export async function adminFetchApplicationRounds() {
   const { data, error } = await supabase

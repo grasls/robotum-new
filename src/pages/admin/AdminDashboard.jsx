@@ -21,9 +21,9 @@ const STAT_LOADERS = {
 };
 
 export default function AdminDashboard() {
-  const { canReadArea } = useAdminAccess();
+  const { canSeePage } = useAdminAccess();
   // Only areas this account may read: no cards, links or counts for the rest.
-  const visibleAreas = ADMIN_AREAS.filter((a) => canReadArea(a.area));
+  const visibleAreas = ADMIN_AREAS.filter(canSeePage);
   const statAreas = visibleAreas
     .map((a) => a.area)
     .filter((area) => STAT_LOADERS[area]);

@@ -5,7 +5,7 @@ import PageLoader from "@components/sections/common-sections/PageLoader";
 import AdminLayout from "@components/admin/AdminLayout";
 import AdminBanner from "@components/admin/AdminBanner";
 import { AdminAccessContext } from "@hooks/useAdminAccess";
-import { adminAreaForPath } from "@config/adminAreas";
+import { adminAreaForPath, adminPageAreas } from "@config/adminAreas";
 
 export default function AdminRoute() {
   const location = useLocation();
@@ -69,9 +69,13 @@ export default function AdminRoute() {
     );
   }
 
-  const areaInfo = access?.areas?.[page?.area];
   const canReadPage =
-    !page || contextValue.isAdmin || Boolean(areaInfo?.read || areaInfo?.write);
+    !page ||
+    contextValue.isAdmin ||
+    adminPageAreas(page).some((area) => {
+      const info = access?.areas?.[area];
+      return Boolean(info?.read || info?.write);
+    });
 
   return (
     <AdminAccessContext.Provider value={contextValue}>

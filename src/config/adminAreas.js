@@ -4,6 +4,7 @@
 // database decides who may read/write it (access_grants + RLS, migration 0009);
 // this list only maps pages onto those areas for navigation and UI gating.
 // A new admin page = add the enum value in SQL, then add a row here.
+// `alsoAreas`: further areas that also open the page (with less inside).
 export const ADMIN_AREAS = [
   {
     area: "faqs",
@@ -42,15 +43,24 @@ export const ADMIN_AREAS = [
     description: "Manage teams, club memberships and member status.",
   },
   {
-    // access_area value since migration 0012; RLS in 0013. A 'read' grant =
-    // screener (only assigned applications), 'write' = manages recruitment.
-    // "All areas" grants do not count here; today: admins + operational.
+    // access_area values since 0012 / 0014; RLS in 0013 / 0015.
+    //   recruitment read  = sees applications, rated CVs, dashboard
+    //   recruitment write = recruitment admin (today: operational)
+    //   cv_screening write = CV screener (only the CVs assigned to them);
+    //     screeners without recruitment access only get the screening tab.
+    // "All areas" grants count for neither.
     area: "recruitment",
+    alsoAreas: ["cv_screening"],
     path: "/admin/recruitment",
     label: "Recruitment",
     description: "Applications, CV screening and interviews.",
   },
 ];
+
+/** Every access area that opens a page (its area + alsoAreas). */
+export function adminPageAreas(entry) {
+  return entry ? [entry.area, ...(entry.alsoAreas ?? [])] : [];
+}
 
 /** The ADMIN_AREAS entry for a pathname (also matches sub-paths), or null. */
 export function adminAreaForPath(pathname) {

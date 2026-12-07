@@ -6,6 +6,7 @@
 // This only shapes the UI (hide/disable controls). The real enforcement is
 // RLS in the database (migration 0009) - never rely on these checks alone.
 import { createContext, useContext } from "react";
+import { adminPageAreas } from "@config/adminAreas";
 
 const NO_ACCESS = { isAdmin: false, areas: {}, currentArea: null };
 
@@ -16,6 +17,7 @@ export const AdminAccessContext = createContext(NO_ACCESS);
  *   current admin page.
  * @returns {{ isAdmin: boolean, canRead: boolean, canWrite: boolean,
  *   canReadArea: (area: string) => boolean,
+ *   canSeePage: (entry: object) => boolean,
  *   canWriteArea: (area: string) => boolean }}
  */
 export function useAdminAccess(area) {
@@ -27,6 +29,8 @@ export function useAdminAccess(area) {
 
   const target = area ?? currentArea;
   return {
+    /** May open this ADMIN_AREAS page (its area or one of its alsoAreas). */
+    canSeePage: (entry) => adminPageAreas(entry).some(canReadArea),
     isAdmin,
     // Pages outside any area (the dashboard) are open to everyone allowed in.
     canRead: target ? canReadArea(target) : true,

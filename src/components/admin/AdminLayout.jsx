@@ -43,10 +43,10 @@ export default function AdminLayout({ children, title, description }) {
   };
 
   // Only the areas this account may at least read.
-  const { canReadArea } = useAdminAccess();
+  const { canSeePage } = useAdminAccess();
   const navItems = [
     { to: "/admin", label: "Dashboard" },
-    ...ADMIN_AREAS.filter((a) => canReadArea(a.area)).map((a) => ({
+    ...ADMIN_AREAS.filter(canSeePage).map((a) => ({
       to: a.path,
       label: a.label,
     })),

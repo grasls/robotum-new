@@ -91,6 +91,40 @@ export function ProgressBar({ done, total, label }) {
   );
 }
 
+/** Small number tile for the screening dashboards. */
+export function Stat({ label, value, hint }) {
+  return (
+    <div className="card-inset p-4">
+      <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-white">{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-white/50">{hint}</p>}
+    </div>
+  );
+}
+
+/** Round dropdown (rounds = strings, newest first). */
+export function RoundSelect({ id, rounds, value, onChange }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-xs text-white/60">
+        Round
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="field-input"
+      >
+        {rounds.map((r) => (
+          <option key={r} value={r} className="bg-primary">
+            {r}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function SetupMissing() {
   return (
     <div className="card-inset p-6 text-sm text-white/70">

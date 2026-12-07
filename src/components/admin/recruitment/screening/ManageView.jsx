@@ -1,5 +1,6 @@
-// Manage mode: distribute hard-skill reviews for a round and see who has how
-// many, plus the applications nobody could be matched with.
+// Screeners view (recruitment admins): distribute hard-skill reviews for a
+// round, see each screener's profile and progress, plus the applications
+// nobody could be matched with.
 import { useMemo, useState } from "react";
 import AdminBanner from "@components/admin/AdminBanner";
 import Button from "@components/ui/Button";
@@ -12,7 +13,7 @@ import {
   isScreeningSetupMissing,
 } from "@data";
 import { logger } from "@utils/logger";
-import { SetupMissing } from "./screeningUi";
+import { RoundSelect, SetupMissing, Stat } from "./screeningUi";
 
 const SKIPPED_STATUSES = ["rejected", "withdrawn"];
 
@@ -24,15 +25,6 @@ async function loadOverview(round) {
     if (isScreeningSetupMissing(err)) return { setupMissing: true };
     throw err;
   }
-}
-
-function Stat({ label, value }) {
-  return (
-    <div className="card-inset p-4">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-white">{value}</p>
-    </div>
-  );
 }
 
 export default function ManageView() {
@@ -102,23 +94,7 @@ export default function ManageView() {
       <AdminBanner message={error || message.text} tone={error ? "error" : message.tone} />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="screening-round" className="text-xs text-white/60">
-            Round
-          </label>
-          <select
-            id="screening-round"
-            value={round}
-            onChange={(e) => setPickedRound(e.target.value)}
-            className="field-input"
-          >
-            {roundOptions.map((r) => (
-              <option key={r} value={r} className="bg-primary">
-                {r}
-              </option>
-            ))}
-          </select>
-        </div>
+        <RoundSelect id="manage-round" rounds={roundOptions} value={round} onChange={setPickedRound} />
         <Button onClick={distribute} loading={assigning} disabled={loading || !summary}>
           Distribute CVs
         </Button>
@@ -141,7 +117,7 @@ export default function ManageView() {
             </h2>
             {summary.screeners.length === 0 ? (
               <div className="card-inset p-5 text-sm text-white/60">
-                No screeners yet. Switch to Screener mode and fill in your profile.
+                No screeners yet. People with the CV-screener role fill in their profile under “Start screening”.
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-white/10">

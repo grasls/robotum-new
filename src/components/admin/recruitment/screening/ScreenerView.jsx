@@ -41,7 +41,8 @@ async function loadProjectNames() {
 
 const isDone = (item) => Boolean(item?.review?.submitted_at);
 
-export default function ScreenerView() {
+/** @param {{ onScrollTop?: () => void }} props scroll back up after saving */
+export default function ScreenerView({ onScrollTop = () => window.scrollTo({ top: 0 }) }) {
   const { data, loading, error, reload } = useAsyncData(loadScreener, [], {
     errorMessage: "Couldn't load your screening queue. Please reload the page.",
   });
@@ -99,7 +100,7 @@ export default function ScreenerView() {
       // Next open one after this, else the next one in order.
       const nextOpen = queue.findIndex((q, i) => i > current && !isDone(q));
       setIndex(nextOpen !== -1 ? nextOpen : current + 1);
-      window.scrollTo({ top: 0 });
+      onScrollTop();
     } catch (err) {
       logger.error(err);
       setMessage({ text: "Couldn't save your review. Please try again.", tone: "error" });
