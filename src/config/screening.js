@@ -24,11 +24,6 @@ export const HARD_SKILL_RUBRIC = [
     label: "Depth in skill area",
     levels: ["surface level", "solid basics", "explains trade-offs"],
   },
-  {
-    key: "problem_solving",
-    label: "Problem solving",
-    levels: ["no problem named", "described", "explains how they solved it"],
-  },
 ];
 
 /** Hide name, email and university on the review board. */

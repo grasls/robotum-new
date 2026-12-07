@@ -102,29 +102,6 @@ export function Stat({ label, value, hint }) {
   );
 }
 
-/** Round dropdown (rounds = strings, newest first). */
-export function RoundSelect({ id, rounds, value, onChange }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs text-white/60">
-        Round
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="field-input"
-      >
-        {rounds.map((r) => (
-          <option key={r} value={r} className="bg-primary">
-            {r}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export function SetupMissing() {
   return (
     <div className="card-inset p-6 text-sm text-white/70">

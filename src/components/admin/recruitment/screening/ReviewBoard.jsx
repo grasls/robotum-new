@@ -27,7 +27,6 @@ const fromReview = (review) => ({
   scores: review?.scores ?? {},
   skillTags: review?.skill_tags ?? [],
   projectFits: review?.project_fits ?? [],
-  hiddenGem: review?.hidden_gem ?? false,
   comment: review?.comment ?? "",
 });
 
@@ -272,17 +271,6 @@ export default function ReviewBoard({
               />
             </div>
           )}
-
-          <label className="flex items-start gap-2 text-sm text-white/80">
-            <input
-              type="checkbox"
-              checked={draft.hiddenGem}
-              disabled={saving}
-              onChange={(e) => set({ hiddenGem: e.target.checked })}
-              className="mt-0.5 h-4 w-4 accent-blue-500"
-            />
-            Hidden gem: modest scores, but promising
-          </label>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="hard-skill-comment" className="text-sm font-medium text-white">

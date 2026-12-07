@@ -39,7 +39,6 @@ const REVIEW_SELECT = `
   scores,
   skill_tags,
   project_fits,
-  hidden_gem,
   comment,
   submitted_at,
   updated_at
@@ -156,11 +155,11 @@ export async function fetchMyHardSkillQueue() {
  * Save my hard-skill review for one assignment.
  * @param {string} assignmentId
  * @param {{ scores: object, skillTags: string[], projectFits: string[],
- *           hiddenGem: boolean, comment: string, submit: boolean }} review
+ *           comment: string, submit: boolean }} review
  */
 export async function saveMyHardSkillReview(
   assignmentId,
-  { scores, skillTags, projectFits, hiddenGem, comment, submit },
+  { scores, skillTags, projectFits, comment, submit },
 ) {
   const userId = await currentUserId();
   const { data, error } = await supabase
@@ -174,7 +173,6 @@ export async function saveMyHardSkillReview(
         scores: scores ?? {},
         skill_tags: skillTags ?? [],
         project_fits: projectFits ?? [],
-        hidden_gem: Boolean(hiddenGem),
         comment: comment?.trim() || null,
         submitted_at: submit ? new Date().toISOString() : null,
       },

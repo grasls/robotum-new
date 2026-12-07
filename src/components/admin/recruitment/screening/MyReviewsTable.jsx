@@ -27,7 +27,6 @@ export default function MyReviewsTable({ queue, onOpen }) {
             <th scope="col" className="px-4 py-2.5 font-medium">
               Score (max {HARD_SKILL_RUBRIC.length * 3})
             </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">Hidden gem</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-white/10">
@@ -54,9 +53,6 @@ export default function MyReviewsTable({ queue, onOpen }) {
                 </td>
                 <td className="px-4 py-2.5 tabular-nums text-white/70">
                   {done ? total(item.review.scores) : "–"}
-                </td>
-                <td className="px-4 py-2.5 text-white/70">
-                  {item.review?.hidden_gem ? "Yes" : ""}
                 </td>
               </tr>
             );

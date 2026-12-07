@@ -12,7 +12,7 @@ import {
   adminFetchScreeningResults,
   isScreeningSetupMissing,
 } from "@data";
-import { RoundSelect, SetupMissing, Stat, ToggleChip } from "./screeningUi";
+import { SetupMissing, Stat } from "./screeningUi";
 
 const SKIPPED_STATUSES = ["rejected", "withdrawn"];
 const MAX_SCORE = HARD_SKILL_RUBRIC.length * 3;
@@ -91,16 +91,14 @@ export default function ResultsView() {
     errorMessage: "Couldn't load the application rounds.",
     initialData: [],
   });
-  const [pickedRound, setPickedRound] = useState("");
-  const roundOptions = rounds?.length ? rounds : [applicationsConfig.semester];
-  const round = roundOptions.includes(pickedRound) ? pickedRound : roundOptions[0];
+  // Always the newest round (no picker).
+  const round = rounds?.[0] ?? applicationsConfig.semester;
 
   const { data, loading, error } = useAsyncData(() => loadResults(round), [round], {
     errorMessage: "Couldn't load the screening results.",
   });
 
   const [area, setArea] = useState(ALL);
-  const [gemsOnly, setGemsOnly] = useState(false);
   const [sort, setSort] = useState(SORTS[0].id);
 
   const stats = useMemo(() => {
@@ -128,7 +126,6 @@ export default function ResultsView() {
       open: rows.filter((r) => r.assignment && !r.assignment.review?.submitted_at).length,
       notAssigned: rows.filter((r) => !r.assignment).length,
       avgTotal: average(rated.map((r) => r.total)),
-      gems: rated.filter((r) => r.review.hidden_gem).length,
       byArea: [...areas.entries()]
         .sort((a, b) => b[1].count - a[1].count)
         .map(([label, e]) => ({
@@ -154,9 +151,7 @@ export default function ResultsView() {
 
   const visible = useMemo(() => {
     const list = stats.rated.filter(
-      (r) =>
-        (area === ALL || r.application.main_skill_area === area) &&
-        (!gemsOnly || r.review.hidden_gem),
+      (r) => area === ALL || r.application.main_skill_area === area,
     );
     const name = (r) => `${r.application.first_name} ${r.application.last_name}`;
     const sorters = {
@@ -165,7 +160,7 @@ export default function ResultsView() {
       name: (a, b) => name(a).localeCompare(name(b)),
     };
     return [...list].sort(sorters[sort]);
-  }, [stats, area, gemsOnly, sort]);
+  }, [stats, area, sort]);
 
   if (data?.setupMissing) return <SetupMissing />;
 
@@ -173,20 +168,21 @@ export default function ResultsView() {
     <div className="flex flex-col gap-6">
       <AdminBanner message={error} />
 
-      <RoundSelect id="results-round" rounds={roundOptions} value={round} onChange={setPickedRound} />
+      <p className="text-sm text-white/60">
+        Round: <span className="text-white">{round}</span>
+      </p>
 
       {loading || !data ? (
         <p className="text-sm text-white/60">Loading…</p>
       ) : (
         <>
           {/* Dashboard */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Stat label="Applications" value={stats.inPlay} />
             <Stat label="Rated" value={stats.rated.length} />
             <Stat label="Waiting for review" value={stats.open} />
             <Stat label="Not assigned" value={stats.notAssigned} />
             <Stat label="Average score" value={formatAvg(stats.avgTotal)} hint={`of ${MAX_SCORE}`} />
-            <Stat label="Hidden gems" value={stats.gems} />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -255,9 +251,6 @@ export default function ResultsView() {
                     ))}
                   </select>
                 </div>
-                <ToggleChip active={gemsOnly} onClick={() => setGemsOnly((v) => !v)}>
-                  Hidden gems only
-                </ToggleChip>
               </div>
             </div>
 
@@ -295,9 +288,6 @@ export default function ResultsView() {
                           >
                             {r.application.first_name} {r.application.last_name}
                           </Link>
-                          {r.review.hidden_gem && (
-                            <span className="ml-2 text-xs text-amber-300">💎 hidden gem</span>
-                          )}
                         </td>
                         <td className="px-4 py-2.5 text-white/70">
                           {r.application.main_skill_area || "–"}

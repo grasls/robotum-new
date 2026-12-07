@@ -13,7 +13,7 @@ import {
   isScreeningSetupMissing,
 } from "@data";
 import { logger } from "@utils/logger";
-import { RoundSelect, SetupMissing, Stat } from "./screeningUi";
+import { SetupMissing, Stat } from "./screeningUi";
 
 const SKIPPED_STATUSES = ["rejected", "withdrawn"];
 
@@ -32,9 +32,8 @@ export default function ManageView() {
     errorMessage: "Couldn't load the application rounds.",
     initialData: [],
   });
-  const [pickedRound, setPickedRound] = useState("");
-  const roundOptions = rounds?.length ? rounds : [applicationsConfig.semester];
-  const round = roundOptions.includes(pickedRound) ? pickedRound : roundOptions[0];
+  // Always the newest round (no picker).
+  const round = rounds?.[0] ?? applicationsConfig.semester;
 
   const { data, loading, error, reload } = useAsyncData(
     () => loadOverview(round),
@@ -94,7 +93,9 @@ export default function ManageView() {
       <AdminBanner message={error || message.text} tone={error ? "error" : message.tone} />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <RoundSelect id="manage-round" rounds={roundOptions} value={round} onChange={setPickedRound} />
+        <p className="text-sm text-white/60">
+          Round: <span className="text-white">{round}</span>
+        </p>
         <Button onClick={distribute} loading={assigning} disabled={loading || !summary}>
           Distribute CVs
         </Button>
