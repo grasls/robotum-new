@@ -5,7 +5,11 @@ import PageLoader from "@components/sections/common-sections/PageLoader";
 import AdminLayout from "@components/admin/AdminLayout";
 import AdminBanner from "@components/admin/AdminBanner";
 import { AdminAccessContext } from "@hooks/useAdminAccess";
-import { adminAreaForPath, adminPageAreas } from "@config/adminAreas";
+import {
+  adminAreaForPath,
+  adminOnlyPageForPath,
+  adminPageAreas,
+} from "@config/adminAreas";
 
 export default function AdminRoute() {
   const location = useLocation();
@@ -69,22 +73,27 @@ export default function AdminRoute() {
     );
   }
 
-  const canReadPage =
-    !page ||
-    contextValue.isAdmin ||
-    adminPageAreas(page).some((area) => {
-      const info = access?.areas?.[area];
-      return Boolean(info?.read || info?.write);
-    });
+  // A page opens with read/write on its area or one of its alsoAreas.
+  const canReadPage = adminPageAreas(page).some((area) => {
+    const info = access?.areas?.[area];
+    return Boolean(info?.read || info?.write);
+  });
+  const adminOnlyPage = adminOnlyPageForPath(location.pathname);
+  const blockedPage =
+    adminOnlyPage && !contextValue.isAdmin
+      ? adminOnlyPage
+      : page && !contextValue.isAdmin && !canReadPage
+        ? page
+        : null;
 
   return (
     <AdminAccessContext.Provider value={contextValue}>
-      {canReadPage ? (
+      {!blockedPage ? (
         <Outlet />
       ) : (
-        <AdminLayout title={page.label}>
+        <AdminLayout title={blockedPage.label}>
           <AdminBanner
-            message={`You don’t have access to ${page.label}. Ask a board member if you think you should.`}
+            message={`You don’t have access to ${blockedPage.label}. Ask a board member if you think you should.`}
           />
         </AdminLayout>
       )}
